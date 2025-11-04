@@ -1,0 +1,135 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const googleClientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID;
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321';
+---
+
+<Layout title="Hive Reader - Send Articles to Kindle">
+  <div class="hero">
+    <div class="container">
+      <h1>Send Web Articles to Your Kindle</h1>
+      <p class="subtitle">Save and read articles offline with Hive Reader</p>
+
+      <div class="features">
+        <div class="feature">
+          <h3>🌐 Browser Extension</h3>
+          <p>One-click sending from any webpage</p>
+        </div>
+        <div class="feature">
+          <h3>📖 EPUB Format</h3>
+          <p>Properly formatted for your Kindle</p>
+        </div>
+        <div class="feature">
+          <h3>✉️ Email Delivery</h3>
+          <p>Automatically sent to your Kindle email</p>
+        </div>
+      </div>
+
+      <div class="cta">
+        <div id="google-signin-button"></div>
+        <p class="cta-text">Sign in with Google to get started</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script define:vars={{ googleClientId, siteUrl }}>
+    window.onload = function() {
+      if (typeof google === 'undefined') return;
+
+      google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: handleCredentialResponse
+      });
+
+      google.accounts.id.renderButton(
+        document.getElementById('google-signin-button'),
+        { theme: 'outline', size: 'large', text: 'signin_with', width: 250 }
+      );
+    };
+
+    async function handleCredentialResponse(response) {
+      try {
+        // Decode JWT token from Google
+        const payload = JSON.parse(atob(response.credential.split('.')[1]));
+
+        // Call our API
+        const apiUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:7071/api';
+        const authResponse = await fetch(`${apiUrl}/authCallback`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            googleId: payload.sub,
+            email: payload.email,
+            name: payload.name
+          })
+        });
+
+        const data = await authResponse.json();
+
+        if (data.success && data.token) {
+          // Store token in cookie
+          document.cookie = `auth_token=${data.token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
+          // Redirect to dashboard
+          window.location.href = '/dashboard';
+        } else {
+          alert('Authentication failed: ' + (data.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error during authentication:', error);
+        alert('Authentication failed. Please try again.');
+      }
+    }
+  </script>
+
+  <style>
+    .hero {
+      padding: 4rem 0;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #222;
+    }
+
+    .subtitle {
+      font-size: 1.5rem;
+      color: #666;
+      margin-bottom: 3rem;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+
+    .feature {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .feature h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .cta {
+      margin-top: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cta-text {
+      color: #666;
+    }
+  </style>
+</Layout>

@@ -1,0 +1,24 @@
+{
+  "name": "@hive-reader/extension",
+  "version": "1.0.0",
+  "description": "Chrome/Edge extension for Hive Reader",
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack --mode development --watch",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@hive-reader/shared": "workspace:*",
+    "@mozilla/readability": "^0.5.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.258",
+    "@types/node": "^20.0.0",
+    "copy-webpack-plugin": "^12.0.0",
+    "rimraf": "^5.0.5",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.3.3",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4"
+  }
+}

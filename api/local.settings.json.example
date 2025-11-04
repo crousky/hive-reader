@@ -1,0 +1,21 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "COSMOS_DB_ENDPOINT": "https://your-cosmos-db.documents.azure.com:443/",
+    "COSMOS_DB_KEY": "your-cosmos-db-key",
+    "COSMOS_DB_DATABASE": "hive-reader",
+    "MAILGUN_API_KEY": "your-mailgun-api-key",
+    "MAILGUN_DOMAIN": "your-mailgun-domain.com",
+    "JWT_SECRET": "your-jwt-secret-key-min-32-chars",
+    "GOOGLE_CLIENT_ID": "your-google-client-id.apps.googleusercontent.com",
+    "GOOGLE_CLIENT_SECRET": "your-google-client-secret",
+    "SITE_URL": "http://localhost:4321",
+    "LOCAL_EPUB_OUTPUT_DIR": "./output"
+  },
+  "Host": {
+    "CORS": "*",
+    "CORSCredentials": true
+  }
+}

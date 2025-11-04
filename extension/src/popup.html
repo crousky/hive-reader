@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Hive Reader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📚 Hive Reader</h1>
+    </div>
+
+    <div id="loading" class="section">
+      <p>Loading...</p>
+    </div>
+
+    <div id="not-authenticated" class="section" style="display: none;">
+      <p>Please log in to use Hive Reader</p>
+      <button id="login-btn" class="btn btn-primary">Log In</button>
+    </div>
+
+    <div id="no-kindle-email" class="section" style="display: none;">
+      <p>Please configure your Kindle email in settings</p>
+      <button id="settings-btn" class="btn btn-primary">Go to Settings</button>
+    </div>
+
+    <div id="article-form" class="section" style="display: none;">
+      <div class="form-group">
+        <label for="article-title">Title</label>
+        <input type="text" id="article-title" class="input" />
+      </div>
+
+      <div class="form-group">
+        <label for="article-author">Author (optional)</label>
+        <input type="text" id="article-author" class="input" />
+      </div>
+
+      <div class="form-group">
+        <p class="url-display" id="article-url"></p>
+      </div>
+
+      <button id="send-btn" class="btn btn-primary">Send to Kindle</button>
+
+      <div id="status-message" class="status-message"></div>
+    </div>
+
+    <div id="error" class="section error" style="display: none;">
+      <p id="error-message"></p>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

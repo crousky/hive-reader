@@ -1,0 +1,233 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Check for auth token in cookies
+const cookies = Astro.request.headers.get('cookie') || '';
+const authToken = cookies.split(';').find(c => c.trim().startsWith('auth_token='))?.split('=')[1];
+
+if (!authToken) {
+  return Astro.redirect('/');
+}
+
+// You could verify the token here by calling the API
+---
+
+<Layout title="Dashboard - Hive Reader">
+  <div class="dashboard">
+    <div class="container">
+      <h1>Dashboard</h1>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h2>⚙️ Settings</h2>
+          <form id="settings-form">
+            <div class="form-group">
+              <label for="kindle-email">Kindle Email Address</label>
+              <input
+                type="email"
+                id="kindle-email"
+                name="kindleEmail"
+                placeholder="your-kindle@kindle.com"
+                required
+              />
+              <small>Find this in your Amazon Kindle settings</small>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+          <div id="settings-message"></div>
+        </div>
+
+        <div class="card">
+          <h2>🔌 Extension</h2>
+          <p>Install the Hive Reader extension for Chrome or Edge to start sending articles to your Kindle.</p>
+          <div class="extension-links">
+            <a href="#" class="btn btn-primary">Download for Chrome</a>
+            <a href="#" class="btn btn-primary">Download for Edge</a>
+          </div>
+          <p class="note">After installing, make sure you're logged in to use the extension.</p>
+        </div>
+
+        <div class="card">
+          <h2>📖 How to Use</h2>
+          <ol>
+            <li>Install the browser extension</li>
+            <li>Configure your Kindle email above</li>
+            <li>Browse to any article online</li>
+            <li>Click the Hive Reader extension icon</li>
+            <li>Review the title and click "Send to Kindle"</li>
+            <li>Check your Kindle for the article!</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2>👤 Account</h2>
+          <p id="user-email">Loading...</p>
+          <button id="logout-btn" class="btn btn-secondary">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:7071/api';
+    const authToken = document.cookie.split(';').find(c => c.trim().startsWith('auth_token='))?.split('=')[1];
+
+    // Load user data and settings
+    async function loadUserData() {
+      try {
+        const response = await fetch(`${apiUrl}/checkAuth`, {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await response.json();
+
+        if (data.success && data.user) {
+          document.getElementById('user-email').textContent = `Email: ${data.user.email}`;
+
+          // Load settings
+          const settingsResponse = await fetch(`${apiUrl}/getSettings`, {
+            headers: { 'Authorization': `Bearer ${authToken}` }
+          });
+          const settingsData = await settingsResponse.json();
+
+          if (settingsData.success && settingsData.settings) {
+            document.getElementById('kindle-email').value = settingsData.settings.kindleEmail || '';
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user data:', error);
+      }
+    }
+
+    // Handle settings form submission
+    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const kindleEmail = document.getElementById('kindle-email').value;
+      const messageDiv = document.getElementById('settings-message');
+
+      try {
+        const response = await fetch(`${apiUrl}/updateSettings`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ kindleEmail })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          messageDiv.textContent = '✓ Settings saved successfully!';
+          messageDiv.className = 'success-message';
+        } else {
+          messageDiv.textContent = '✗ ' + data.message;
+          messageDiv.className = 'error-message';
+        }
+      } catch (error) {
+        messageDiv.textContent = '✗ Failed to save settings';
+        messageDiv.className = 'error-message';
+      }
+    });
+
+    // Handle logout
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      document.cookie = 'auth_token=; path=/; max-age=0';
+      window.location.href = '/';
+    });
+
+    // Load data on page load
+    loadUserData();
+  </script>
+
+  <style>
+    .dashboard {
+      padding: 2rem 0;
+    }
+
+    h1 {
+      margin-bottom: 2rem;
+      color: #222;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    input[type="email"] {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    small {
+      display: block;
+      margin-top: 0.25rem;
+      color: #666;
+      font-size: 0.875rem;
+    }
+
+    .extension-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .note {
+      margin-top: 1rem;
+      font-size: 0.875rem;
+      color: #666;
+    }
+
+    ol {
+      margin-left: 1.5rem;
+    }
+
+    ol li {
+      margin-bottom: 0.5rem;
+    }
+
+    .success-message {
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: #d4edda;
+      color: #155724;
+      border-radius: 4px;
+    }
+
+    .error-message {
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: #f8d7da;
+      color: #721c24;
+      border-radius: 4px;
+    }
+  </style>
+</Layout>

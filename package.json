@@ -1,0 +1,31 @@
+{
+  "name": "hive-reader",
+  "version": "1.0.0",
+  "description": "Send web articles to Kindle via email",
+  "private": true,
+  "workspaces": [
+    "extension",
+    "site",
+    "api",
+    "shared"
+  ],
+  "scripts": {
+    "dev:site": "pnpm --filter site dev",
+    "dev:api": "pnpm --filter api dev",
+    "dev:extension": "pnpm --filter extension dev",
+    "build:site": "pnpm --filter site build",
+    "build:api": "pnpm --filter api build",
+    "build:extension": "pnpm --filter extension build",
+    "build": "pnpm build:shared && pnpm build:api && pnpm build:site && pnpm build:extension",
+    "build:shared": "pnpm --filter shared build"
+  },
+  "keywords": ["kindle", "epub", "reading", "chrome-extension"],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}
